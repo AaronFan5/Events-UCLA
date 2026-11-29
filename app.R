@@ -10,7 +10,7 @@ library(pool)
 library(lubridate)
 library(dplyr)
 
-
+source("R/data.R")
 source("R/map.R")
 source("R/event_display.R")
 source("R/UI.R")
