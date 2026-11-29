@@ -1,16 +1,33 @@
 time_choices<-sprintf("%02d:00", 0:23)
 
 ui <- fluidPage(
-
-  titlePanel("Events @ UCLA"),
+  theme = bs_theme(
+    version = version_default(),
+    bootswatch = "zephyr",
+    primary = "lightblue",
+    secondary = "gold",
+    base_font = font_google("Roboto"),
+    heading_font = font_google("Inter")
+  ),
+  titlePanel(
+    title = div(
+      icon("location-dot", style = htmltools::css(color="gold")),
+      "Events @ UCLA",
+      style = htmltools::css(
+        color = "lightblue",
+        font_weight=1000
+      )
+    )
+  ),
 
   sidebarLayout(
 
     sidebarPanel(
-      h3("Submit an Event"),
+      width = 4,
+      h2("Submit an Event"),
       textOutput("preview"), ## Display the result
 
-      h4("Selected Location"),
+      h2("Selected Location"),
       textOutput("selected_location"),
 
       ## Event Name
@@ -32,7 +49,7 @@ ui <- fluidPage(
     ),
 
     mainPanel(
-      leafletOutput("ucla_map", height = 600)
+      leafletOutput("ucla_map", height = "95vh")
     )
   )
 )
