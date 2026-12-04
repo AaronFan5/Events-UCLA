@@ -44,9 +44,44 @@ create_event_popup <- function(events) {
 }
 
 ## Turn the events in Supabase to pins on map 
+
+## Assign colors to event categories
+event_colors <- c(
+  "Academic" = "blue",
+  "Social" = "purple",
+  "Sports & Fitness" = "green",
+  "Arts & Entertainment" = "orange",
+  "Culture & Identity" = "pink",
+  "Health & Wellbeing" = "cadetblue",
+  "Religious" = "beige",
+  "Others" = "gray"
+)
+
+## Turn events into colored pins on the map
 add_event_markers <- function(map, events) {
   
-  map <- addMarkers(
+  if (nrow(events) == 0) {
+    return(map)
+  }
+  
+  # Assign a color to each event
+  marker_colors <- unname(
+    event_colors[as.character(events$category)]
+  )
+  
+  # Use gray for unrecognized categories
+  marker_colors[is.na(marker_colors)] <- "gray"
+  
+  # Create colored marker icons
+  event_icons <- leaflet::awesomeIcons(
+    icon = "map-marker",
+    library = "fa",
+    markerColor = marker_colors,
+    iconColor = "white"
+  )
+  
+  # Add event markers to the map
+  map <- leaflet::addAwesomeMarkers(
     map,
     data = events,
     lng = ~lng,
@@ -54,7 +89,8 @@ add_event_markers <- function(map, events) {
     layerId = ~paste0("event_", event_id),
     group = "existing_events",
     label = ~title,
-    popup = create_event_popup(events) ## Call the popup function we defined. 
+    popup = create_event_popup(events),
+    icon = event_icons
   )
   
   return(map)
