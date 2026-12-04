@@ -1,5 +1,7 @@
-# This is the test dataframe. This would be replaced once we have backend database, 
+
+# Sample events for local development
 events <- data.frame(
+  
   event_id = c(1, 2, 3),
   
   title = c(
@@ -14,7 +16,11 @@ events <- data.frame(
     "Come support our student club."
   ),
   
-  category = c("Sports & Fitness","Academic","Social"),
+  category = c(
+    "Sports & Fitness",
+    "Academic",
+    "Social"
+  ),
   
   lat = c(34.0735, 34.0717, 34.0705),
   lng = c(-118.4520, -118.4422, -118.4445),
@@ -25,27 +31,7 @@ events <- data.frame(
   end_time = c("18:00", "16:00", "15:00")
 )
 
-## Generate a complete popup 
-create_event_popup <- function(events) {
-  
-  paste0(
-    "<h3>", htmltools::htmlEscape(events$title), "</h3>",
-    
-    "<b>Category:</b> ", 
-    htmltools::htmlEscape(events$category), "<br>",
-    
-    "<b>Date:</b> ", events$date, "<br>",
-    
-    "<b>Time:</b> ", events$start_time," - ", events$end_time, "<br>",
-    
-    "<b>Description:</b><br>",
-    htmltools::htmlEscape(events$description)
-  )
-}
-
-## Turn the events in Supabase to pins on map 
-
-## Assign colors to event categories
+# Marker colors by event category
 event_colors <- c(
   "Academic" = "blue",
   "Social" = "purple",
@@ -57,30 +43,108 @@ event_colors <- c(
   "Others" = "gray"
 )
 
-## Turn events into colored pins on the map
+# Unique icons by event category
+event_symbols <- c(
+  "Academic" = "graduation-cap",
+  "Social" = "users",
+  "Sports & Fitness" = "trophy",
+  "Arts & Entertainment" = "music",
+  "Culture & Identity" = "globe",
+  "Health & Wellbeing" = "heartbeat",
+  "Religious" = "book",
+  "Others" = "ellipsis-h"
+)
+
+# Corresponding legend colors
+event_legend_colors <- c(
+  "Academic" = "#38AADD",
+  "Social" = "#D252B9",
+  "Sports & Fitness" = "#72AF26",
+  "Arts & Entertainment" = "#F69730",
+  "Culture & Identity" = "#FF91EA",
+  "Health & Wellbeing" = "#436978",
+  "Religious" = "#FFCB92",
+  "Others" = "#A3A3A3"
+)
+
+# Generate event information popup
+create_event_popup <- function(events) {
+  
+  paste0(
+    
+    "<div style='min-width:200px;'>",
+    
+    "<h3 style='color:#2774AE;margin-bottom:8px;'>",
+    htmltools::htmlEscape(events$title),
+    "</h3>",
+    
+    "<div style='display:inline-block;",
+    "background:#EDF5FC;color:#2774AE;",
+    "padding:4px 9px;border-radius:12px;",
+    "font-size:11px;margin-bottom:10px;'>",
+    htmltools::htmlEscape(events$category),
+    "</div>",
+    
+    "<div style='font-size:13px;",
+    "color:#526B80;line-height:1.7;'>",
+    
+    "<b>Date:</b> ",
+    events$date,
+    "<br>",
+    
+    "<b>Time:</b> ",
+    events$start_time,
+    " - ",
+    events$end_time,
+    
+    "</div>",
+    
+    "<hr style='border:0;",
+    "border-top:1px solid #E2E8F0;",
+    "margin:10px 0;'>",
+    
+    "<div style='font-size:13px;",
+    "color:#34495E;line-height:1.5;'>",
+    
+    htmltools::htmlEscape(events$description),
+    
+    "</div>",
+    "</div>"
+  )
+}
+
+# Add category-specific markers to map
 add_event_markers <- function(map, events) {
   
   if (nrow(events) == 0) {
     return(map)
   }
   
-  # Assign a color to each event
+  categories <- as.character(events$category)
+  
+  # Match colors to categories
   marker_colors <- unname(
-    event_colors[as.character(events$category)]
+    event_colors[categories]
   )
   
-  # Use gray for unrecognized categories
-  marker_colors[is.na(marker_colors)] <- "gray"
+  # Match icons to categories
+  marker_symbols <- unname(
+    event_symbols[categories]
+  )
   
-  # Create colored marker icons
+  # Fallback for unknown categories
+  marker_colors[is.na(marker_colors)] <- "gray"
+  marker_symbols[is.na(marker_symbols)] <- "map-marker"
+  
+  # Create marker icons
   event_icons <- leaflet::awesomeIcons(
-    icon = "map-marker",
+    icon = marker_symbols,
     library = "fa",
     markerColor = marker_colors,
     iconColor = "white"
   )
   
-  # Add event markers to the map
+  # Add markers with event information
   map <- leaflet::addAwesomeMarkers(
     map,
     data = events,
@@ -95,3 +159,20 @@ add_event_markers <- function(map, events) {
   
   return(map)
 }
+
+# Add event category legend
+add_event_legend <- function(map) {
+  
+  leaflet::addLegend(
+    map,
+    position = "bottomright",
+    colors = unname(
+      event_legend_colors[names(event_colors)]
+    ),
+    labels = names(event_colors),
+    title = "Event Categories",
+    opacity = 1,
+    layerId = "event_legend"
+  )
+}
+
