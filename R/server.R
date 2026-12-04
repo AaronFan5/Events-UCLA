@@ -1,8 +1,9 @@
 server <- function(input, output, session) {
   selected_location <- reactiveVal(NULL)
+  events_data = reactiveVal(get_events())
 
   output$ucla_map <- renderLeaflet({
-    add_event_markers(map,events)
+    add_event_markers(map,events_data())
   })
 
   output$preview <- renderText({
@@ -43,7 +44,7 @@ server <- function(input, output, session) {
     if(is.null(click$id)){
       return()
     }
-    selected_event<-events[paste0("event_", events$event_id) == click$id,]
+    selected_event<-events_data()[paste0("event_", events_data()$event_id) == click$id,]
     print (selected_event)
   })
   
@@ -85,18 +86,28 @@ server <- function(input, output, session) {
       )
       return()
     }
+    
+    ## Check validity: Location must be chosen
+    if(is.null(selected_location())){
+      showNotification("Please choose a location for this event.", type = "error")
+      return()
+    }
 
-    showNotification(
-      paste(
-        "Valid event:",
-        title,
-        "| Type:", input$event_category,
-        "| Date:", input$event_date,
-        "| Time:", input$event_start,
-        "-", input$event_end
-      ),
-      type = "message",
-      duration = 8
+    loc = selected_location()
+    
+    add_event( #add event to Supabase
+      title       = title,
+      description = input$event_description,
+      category    = input$event_category,
+      date        = input$event_date,
+      start_time  = input$event_start,
+      end_time    = input$event_end,
+      lat         = loc$lat,
+      lng         = loc$lng
     )
+    
+    events_data(get_events()) #updates map
+    selected_location(NULL) #clear location for next event
+    showNotification(paste("Event saved:", title), type = "message")
   })
 }
