@@ -23,4 +23,15 @@ map <- setMaxBounds(map,
   lng2 = -118.4331,
   lat2 = 34.0801
 )
+# Add GPS location control
+map <- leaflet.extras::addControlGPS(
+  map,
+  options = leaflet.extras::gpsOptions(
+    position = "topleft",
+    activate = FALSE,
+    autoCenter = FALSE,
+    setView = TRUE
+  )
+)
+
 map
