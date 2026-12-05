@@ -109,6 +109,14 @@ create_event_popup <- function(events) {
     htmltools::htmlEscape(events$description),
     
     "</div>",
+    
+    # Opens a link on Google Maps (for tracking)
+    "<div style='font-size:13px;'>",
+    "<a href='https://www.google.com/maps/dir/?api=1&destination=",
+    events$lat, ",", events$lng,
+    "' target='_blank' style='color:blue;'>Open in Google Maps</a>",
+    "</div>",
+    
     "</div>"
   )
 }
